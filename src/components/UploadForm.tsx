@@ -6,23 +6,18 @@ import { EXPIRY_ENABLED, MAX_UPLOAD_BYTES } from '../lib/config';
 const AUTHOR_STORAGE_KEY = 'html-preview-hub-author';
 
 interface UploadFormProps {
-  initialData?: {
-    title: string;
-    author: string;
-  };
   onSubmit: (data: FormData, file: File) => Promise<void>;
-  isReplacing?: boolean;
 }
 
-export default function UploadForm({ initialData, onSubmit, isReplacing }: UploadFormProps) {
+export default function UploadForm({ onSubmit }: UploadFormProps) {
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
-    title: initialData?.title || '',
-    author: initialData?.author || localStorage.getItem(AUTHOR_STORAGE_KEY) || '',
+    title: '',
+    author: localStorage.getItem(AUTHOR_STORAGE_KEY) || '',
   });
   const [expiryDays, setExpiryDays] = useState<14 | 60 | null>(EXPIRY_ENABLED ? 14 : null);
 
@@ -64,7 +59,7 @@ export default function UploadForm({ initialData, onSubmit, isReplacing }: Uploa
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file && !isReplacing) {
+    if (!file) {
       setError('Hãy chọn file HTML để tải lên.');
       return;
     }
@@ -85,15 +80,7 @@ export default function UploadForm({ initialData, onSubmit, isReplacing }: Uploa
       data.append('author', formData.author);
       data.append('expiry_days', expiryDays !== null ? String(expiryDays) : '');
 
-      if (!file && isReplacing) {
-        // metadata only update
-      } else if (!file) {
-        setError('Hãy chọn file HTML để tải lên.');
-        setLoading(false);
-        return;
-      }
-
-      await onSubmit(data, file!);
+      await onSubmit(data, file);
     } catch (err: any) {
       setError(err.message || 'Đã có lỗi xảy ra. Hãy thử lại.');
     } finally {
@@ -133,7 +120,7 @@ export default function UploadForm({ initialData, onSubmit, isReplacing }: Uploa
                 Kéo thả file vào đây hoặc <span className="text-primary">chọn file</span>
               </p>
               <p className="mt-1 text-xs text-base-content/60">
-                {isReplacing ? 'Bỏ trống nếu chỉ muốn đổi tên. ' : ''}Chỉ file .html, tối đa 10MB
+                Chỉ file .html, tối đa 10MB
               </p>
             </div>
           ) : (
@@ -181,7 +168,7 @@ export default function UploadForm({ initialData, onSubmit, isReplacing }: Uploa
         </fieldset>
       </div>
 
-      {!isReplacing && EXPIRY_ENABLED && (
+      {EXPIRY_ENABLED && (
         <fieldset className="fieldset">
           <legend className="fieldset-legend">Tự xóa sau</legend>
           <div className="join w-full">
@@ -209,7 +196,7 @@ export default function UploadForm({ initialData, onSubmit, isReplacing }: Uploa
       <div className="flex justify-end border-t border-base-300 pt-5">
         <button type="submit" disabled={loading} className="btn btn-primary min-w-40">
           {loading && <span className="loading loading-spinner loading-sm" />}
-          {isReplacing ? 'Lưu thay đổi' : 'Tải lên'}
+          Tải lên
         </button>
       </div>
     </form>
